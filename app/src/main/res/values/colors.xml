@@ -19,8 +19,14 @@
 
 <resources>
     <color name="white">#FFFFFF</color>
+    <!-- Dark theme -->
+    <color name="dark_background">#121212</color>
+    <color name="dark_surface">#1E1E1E</color>
+    <color name="dark_surface_variant">#2C2C2C</color>
+    <color name="accent_yellow">#FFE500</color>
+    <color name="accent_yellow_dark">#C7B200</color>
 
-    <color name="light_blue_50">#EAF9FF</color>
+    <color name="light_blue_50">#2C2C2C</color>
     <color name="cerulean">#03A9F4</color>
     <color name="light_blue_800">#0073A7</color>
     <color name="deep_purple_400">#865DDD</color>

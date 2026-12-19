@@ -37,6 +37,10 @@ data class SimpleComicBookWithTags(
     val coverPosition: Long,
     @ColumnInfo(name = ComicBook.COLUMN_ACTION_TIME)
     val actionTime: Instant,
+    @ColumnInfo(name = ComicBook.COLUMN_SERIES)
+    val series: String?,
+    @ColumnInfo(name = ComicBook.COLUMN_PUB_DATE)
+    val pubDate: Int?,
     @Relation(
         parentColumn = ComicBook.COLUMN_ID,
         entityColumn = ComicTag.COLUMN_ID,

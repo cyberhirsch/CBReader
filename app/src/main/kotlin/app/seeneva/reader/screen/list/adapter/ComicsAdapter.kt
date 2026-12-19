@@ -55,6 +55,8 @@ class ComicsAdapter(
                 Placeholder.grid(parent, inflater)
             R.layout.vh_comic_list_placeholder ->
                 Placeholder.list(parent, inflater)
+            R.layout.vh_comic_header ->
+                HeaderViewHolder(inflater.inflate(R.layout.vh_comic_header, parent, false))
             else ->
                 throw IllegalArgumentException("Unknown view type: $viewType")
         }
@@ -79,6 +81,7 @@ class ComicsAdapter(
 
                 holder.bind(comicItem, comicItem.isSelected())
             }
+            is HeaderViewHolder -> holder.bind(getItem(position)!!)
         }
     }
 
@@ -97,7 +100,9 @@ class ComicsAdapter(
     }
 
     override fun getItemViewType(position: Int) =
-        when (comicViewType) {
+        if (peek(position)?.header == true) {
+            R.layout.vh_comic_header
+        } else when (comicViewType) {
             ComicListViewType.GRID -> if (peek(position) == null) {
                 R.layout.vh_comic_grid_placeholder
             } else {
@@ -121,6 +126,15 @@ class ComicsAdapter(
     }
 
     private fun ComicListItem.isSelected() = callback.isItemSelected(this)
+
+    /**
+     * Title of a group of comic books
+     */
+    class HeaderViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        fun bind(header: ComicListItem) {
+            (itemView as android.widget.TextView).text = header.title
+        }
+    }
 
     class Placeholder private constructor(
         root: View,

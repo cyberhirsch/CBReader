@@ -22,6 +22,9 @@
     <string name="sort_comic_list_time_desc">Most recent first</string>
     <string name="sort_comic_list_name_asc">Title (A..Z)</string>
     <string name="sort_comic_list_name_desc">Title (Z..A)</string>
+    <string name="sort_comic_list_pub_date_asc">Publication date (oldest first)</string>
+    <string name="sort_comic_list_pub_date_desc">Publication date (newest first)</string>
+    <string name="sort_comic_list_series_asc">Series (A..Z)</string>
 
     <string name="filter_comic_completed_title">Completion status</string>
     <string name="filter_comic_completed_any">Any</string>

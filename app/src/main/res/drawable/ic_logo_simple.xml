@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One colour speech bubble: notification icon, empty library and cover placeholder -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:tint="#FFFFFF"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,3C6.48,3 2,6.36 2,10.5c0,2.36 1.46,4.47 3.74,5.84L4,21l5.02,-3.3C9.97,17.9 10.97,18 12,18c5.52,0 10,-3.36 10,-7.5S17.52,3 12,3z" />
+</vector>

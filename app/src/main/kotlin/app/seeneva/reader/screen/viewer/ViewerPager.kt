@@ -22,6 +22,7 @@ import android.app.ActivityManager
 import android.os.Build
 import androidx.core.app.ActivityManagerCompat
 import androidx.core.content.getSystemService
+import androidx.core.view.doOnLayout
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import app.seeneva.reader.R
@@ -77,6 +78,31 @@ class ViewerPager(
             )
             // we should reverse item position
             pager.setCurrentItem(reversePage(adapter.itemCount, pager.currentItem), false)
+        }
+    }
+
+    /**
+     * Show two pages side by side. The current page is on the left
+     */
+    var doublePage: Boolean by Delegates.observable(false) { _, old, new ->
+        if (old != new) {
+            applyDoublePage()
+        }
+    }
+
+    private fun applyDoublePage() {
+        pager.doOnLayout {
+            // The current page takes the left half, so the next one is visible on the right half
+            pagerRecyclerView.setPadding(0, 0, if (doublePage) pager.width / 2 else 0, 0)
+            pagerRecyclerView.clipToPadding = !doublePage
+
+            pager.offscreenPageLimit = if (doublePage) {
+                1
+            } else {
+                ViewPager2.OFFSCREEN_PAGE_LIMIT_DEFAULT
+            }
+
+            pagerRecyclerView.requestLayout()
         }
     }
 

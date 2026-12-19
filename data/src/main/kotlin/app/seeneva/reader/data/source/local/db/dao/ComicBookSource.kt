@@ -503,7 +503,9 @@ abstract class ComicBookSource internal constructor(private val database: ComicD
             ${ComicBook.TABLE_NAME}.${ComicBook.COLUMN_DISPLAY_NAME},
             ${ComicBook.TABLE_NAME}.${ComicBook.COLUMN_COVER_POSITION},
             ${ComicBook.TABLE_NAME}.${ComicBook.COLUMN_ACTION_TIME},
-            ${ComicBook.TABLE_NAME}.${ComicBook.COLUMN_DIRECTION}
+            ${ComicBook.TABLE_NAME}.${ComicBook.COLUMN_DIRECTION},
+            ${ComicBook.TABLE_NAME}.${ComicBook.COLUMN_SERIES},
+            ${ComicBook.TABLE_NAME}.${ComicBook.COLUMN_PUB_DATE}
         """
     }
 }

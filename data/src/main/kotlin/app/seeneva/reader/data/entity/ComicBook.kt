@@ -70,6 +70,10 @@ data class ComicBook @Ignore constructor(
     val actionTime: Instant,
     @ColumnInfo(name = COLUMN_READ_POSITION)
     val readPosition: Long,
+    @ColumnInfo(name = COLUMN_SERIES)
+    val series: String?,
+    @ColumnInfo(name = COLUMN_PUB_DATE)
+    val pubDate: Int?,
     @Ignore
     val metadata: ComicRackMetadata?,
     @Ignore
@@ -90,6 +94,8 @@ data class ComicBook @Ignore constructor(
         direction: Int,
         actionTime: Instant,
         readPosition: Long,
+        series: String?,
+        pubDate: Int?,
     ) : this(
         id,
         filePath,
@@ -100,8 +106,37 @@ data class ComicBook @Ignore constructor(
         direction,
         actionTime,
         readPosition,
+        series,
+        pubDate,
         null,
         emptyList()
+    )
+
+    @Ignore
+    private constructor(
+        filePath: String,
+        fileSize: Long,
+        fileHash: ByteArray,
+        displayName: String,
+        coverPosition: Long,
+        direction: Int,
+        metadata: ComicRackMetadata?,
+        pages: Array<ComicBookPage>,
+        publication: app.seeneva.reader.data.Publication
+    ) : this(
+        0,
+        Uri.parse(filePath),
+        fileSize,
+        fileHash,
+        displayName,
+        coverPosition,
+        direction,
+        Instant.now(),
+        coverPosition, //start position on the first page
+        publication.series,
+        publication.pubDate,
+        metadata,
+        pages.asList()
     )
 
     /**
@@ -120,17 +155,20 @@ data class ComicBook @Ignore constructor(
         metadata: ComicRackMetadata?,
         pages: Array<ComicBookPage>
     ) : this(
-        0,
-        Uri.parse(filePath),
+        filePath,
         fileSize,
         fileHash,
         displayName,
         coverPosition,
         direction,
-        Instant.now(),
-        coverPosition, //start position on the first page
         metadata,
-        pages.asList()
+        pages,
+        app.seeneva.reader.data.Publication.resolve(
+            displayName,
+            metadata?.series,
+            metadata?.year,
+            metadata?.month
+        )
     )
 
     init {
@@ -155,6 +193,8 @@ data class ComicBook @Ignore constructor(
         if (direction != other.direction) return false
         if (actionTime != other.actionTime) return false
         if (readPosition != other.readPosition) return false
+        if (series != other.series) return false
+        if (pubDate != other.pubDate) return false
         if (metadata != other.metadata) return false
         if (pages != other.pages) return false
 
@@ -171,6 +211,8 @@ data class ComicBook @Ignore constructor(
         result = 31 * result + direction
         result = 31 * result + actionTime.hashCode()
         result = 31 * result + readPosition.hashCode()
+        result = 31 * result + (series?.hashCode() ?: 0)
+        result = 31 * result + (pubDate ?: 0)
         result = 31 * result + (metadata?.hashCode() ?: 0)
         result = 31 * result + pages.hashCode()
         return result
@@ -188,6 +230,8 @@ data class ComicBook @Ignore constructor(
         internal const val COLUMN_DIRECTION = "direction"
         internal const val COLUMN_ACTION_TIME = "action_time"
         internal const val COLUMN_READ_POSITION = "read_position"
+        internal const val COLUMN_SERIES = "series"
+        internal const val COLUMN_PUB_DATE = "pub_date"
 
         internal const val INDEX_FILE = "idx_file"
         internal const val INDEX_FILE_PATH = "idx_file_path"

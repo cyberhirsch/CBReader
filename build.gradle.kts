@@ -52,13 +52,13 @@ subprojects {
     }
 
     configure<BaseExtension> {
-        ndkVersion = "21.4.7075529"
+        ndkVersion = "27.1.12297006"
         buildToolsVersion = "33.0.2"
 
         compileSdkVersion(33)
 
         defaultConfig {
-            minSdk = 16
+            minSdk = 21
             targetSdk = 33
 
             loadProperties(rootDir.resolve("seeneva.properties")).also { seenevaProperties ->

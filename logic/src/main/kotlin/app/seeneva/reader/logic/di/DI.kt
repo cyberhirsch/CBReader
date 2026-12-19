@@ -124,7 +124,7 @@ object Modules {
 
         single<FilterProvider> { FilterProviderImpl(androidApplication()) }
 
-        single<QueryParamsResolver> { QueryParamsResolverImpl(get()) }
+        single<QueryParamsResolver> { QueryParamsResolverImpl(get(), get()) }
 
         single<BitmapDiskCache> {
             BitmapOkHttpDiskCache(

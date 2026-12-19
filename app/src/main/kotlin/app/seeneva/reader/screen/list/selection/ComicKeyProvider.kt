@@ -25,7 +25,7 @@ import app.seeneva.reader.screen.list.adapter.ComicsAdapter
 class ComicKeyProvider(private val adapter: ComicsAdapter) : ItemKeyProvider<Long>(SCOPE_CACHED) {
     override fun getKey(position: Int) =
         // Adapter.getItem will trigger page loading. We don't need this.
-        adapter.peek(position)?.id
+        adapter.peek(position)?.takeUnless { it.header }?.id
 
     override fun getPosition(key: Long): Int {
         // With AndroidX Paging 3.0.0 where is no stable ids anymore. Adapter.getItemId will always return RecyclerView.NO_POSITION

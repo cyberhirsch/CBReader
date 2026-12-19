@@ -30,12 +30,20 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentFactory
 import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import android.widget.Toast
+import app.seeneva.reader.BuildConfig
+import app.seeneva.reader.update.AppUpdate
+import app.seeneva.reader.update.UpdateChecker
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
+import org.tinylog.kotlin.Logger
 import app.seeneva.reader.R
 import app.seeneva.reader.binding.getValue
 import app.seeneva.reader.binding.viewBinding
 import app.seeneva.reader.databinding.ActivityMainBinding
 import app.seeneva.reader.extension.inflate
-import app.seeneva.reader.screen.about.AboutAppFragment
+import app.seeneva.reader.screen.settings.SettingsFragment
 import app.seeneva.reader.screen.list.ComicsListFragment
 
 class MainActivity : AppCompatActivity(R.layout.activity_main) {
@@ -50,6 +58,8 @@ class MainActivity : AppCompatActivity(R.layout.activity_main) {
      * Started [ActionMode] instance
      */
     private var startedActionMode: ActionMode? = null
+
+    private val updateChecker by lazy { UpdateChecker(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         supportFragmentManager.fragmentFactory = customFragmentFactory()
@@ -69,6 +79,56 @@ class MainActivity : AppCompatActivity(R.layout.activity_main) {
 
         if (savedInstanceState == null) {
             onBottomMenuSelect(viewBinding.bottomNavigationView.selectedItemId)
+
+            // Look for a new app version. It does nothing if it was checked less than a day ago
+            lifecycleScope.launch { updateChecker.checkIfDue()?.also(::showUpdate) }
+        }
+    }
+
+    /**
+     * Look for a new app version right now and tell the result to the user
+     */
+    fun checkForUpdateNow() {
+        lifecycleScope.launch {
+            when (val update = updateChecker.check()) {
+                null -> Toast.makeText(this@MainActivity, R.string.update_none, Toast.LENGTH_SHORT)
+                    .show()
+                else -> showUpdate(update)
+            }
+        }
+    }
+
+    private fun showUpdate(update: AppUpdate) {
+        if (isFinishing || isDestroyed) {
+            return
+        }
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.update_available_title)
+            .setMessage(
+                getString(
+                    R.string.update_available_message,
+                    getString(R.string.app_name),
+                    update.version,
+                    BuildConfig.VERSION_NAME
+                )
+            )
+            .setNegativeButton(R.string.update_later, null)
+            .setPositiveButton(R.string.update_install) { _, _ -> installUpdate(update) }
+            .show()
+    }
+
+    private fun installUpdate(update: AppUpdate) {
+        Toast.makeText(this, R.string.update_downloading, Toast.LENGTH_LONG).show()
+
+        lifecycleScope.launch {
+            runCatching { updateChecker.install(updateChecker.download(update)) }
+                .onFailure {
+                    Logger.error(it, "Can't install the app update")
+
+                    Toast.makeText(this@MainActivity, R.string.update_failed, Toast.LENGTH_LONG)
+                        .show()
+                }
         }
     }
 
@@ -107,12 +167,12 @@ class MainActivity : AppCompatActivity(R.layout.activity_main) {
                 replaceContentFragment<ComicsListFragment>()
                 true
             }
-            R.id.about -> {
+            R.id.settings -> {
                 requireActionBar().also {
                     it.setDisplayShowTitleEnabled(true)
-                    it.title = resources.getString(R.string.about_app)
+                    it.title = resources.getString(R.string.settings)
                 }
-                replaceContentFragment<AboutAppFragment>()
+                replaceContentFragment<SettingsFragment>()
                 true
             }
             else -> false

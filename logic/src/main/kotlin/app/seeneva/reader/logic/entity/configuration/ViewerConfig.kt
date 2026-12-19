@@ -36,7 +36,11 @@ data class ViewerConfig(
     @SerialName("brightness")
     val brightness: Float = SYSTEM_BRIGHTNESS,
     @SerialName("tts")
-    val tts: Boolean = true
+    val tts: Boolean = true,
+    @SerialName("fit_mode")
+    val fitMode: FitMode = FitMode.PAGE,
+    @SerialName("double_page")
+    val doublePage: Boolean = true
 ) {
     val systemBrightness
         get() = brightness == SYSTEM_BRIGHTNESS
@@ -49,6 +53,30 @@ data class ViewerConfig(
 /**
  * Apply viewer settings to Android Window
  */
+/**
+ * How a comic book page is fitted into the screen
+ */
+@Serializable
+enum class FitMode {
+    /**
+     * The whole page is visible
+     */
+    @SerialName("page")
+    PAGE,
+
+    /**
+     * The page fills the screen width. Scroll it vertically if needed
+     */
+    @SerialName("width")
+    WIDTH,
+
+    /**
+     * The page fills the screen height. Scroll it horizontally if needed
+     */
+    @SerialName("height")
+    HEIGHT
+}
+
 fun ViewerConfig.applyToWindow(window: Window) {
     if (keepScreenOn) {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

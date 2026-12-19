@@ -18,5 +18,5 @@
   -->
 
 <resources>
-    <item name="ic_notification" type="drawable">@drawable/ic_whale_simple</item>
+    <item name="ic_notification" type="drawable">@drawable/ic_logo_simple</item>
 </resources>

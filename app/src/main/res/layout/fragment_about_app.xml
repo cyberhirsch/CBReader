@@ -40,7 +40,7 @@
                 android:layout_marginLeft="16dp"
                 android:layout_marginTop="16dp"
                 android:layout_marginBottom="8dp"
-                app:cardBackgroundColor="#EAF9FF"
+                app:cardBackgroundColor="@color/dark_surface_variant"
                 app:cardElevation="8dp"
                 app:contentPadding="18dp"
                 app:layout_constraintBottom_toBottomOf="parent"
@@ -49,9 +49,9 @@
                 app:shapeAppearanceOverlay="@style/AppShapeOverlay.AboutAppIcon">
 
                 <ImageView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:srcCompat="@drawable/ic_about_foreground" />
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    app:srcCompat="@drawable/logo_cbr" />
 
             </com.google.android.material.card.MaterialCardView>
 

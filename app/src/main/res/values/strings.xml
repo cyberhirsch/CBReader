@@ -16,11 +16,31 @@
   ~  You should have received a copy of the GNU General Public License
   ~  along with this program.  If not, see <https://www.gnu.org/licenses/>.
   --><resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
-    <string name="app_name" translatable="false">Seeneva</string>
+    <string name="app_name" translatable="false">CBReader</string>
     <string name="all_ok">OK</string>
     <string name="all_cancel">Cancel</string>
     <string name="search">Search</string>
     <string name="settings">Settings</string>
+    <string name="settings_section_reading">Reading</string>
+    <string name="settings_fit_mode">Page fit</string>
+    <string name="settings_fit_mode_page">Whole page</string>
+    <string name="settings_fit_mode_width">Fit width</string>
+    <string name="settings_fit_mode_height">Fit height</string>
+    <string name="settings_double_page">Two pages side by side in landscape</string>
+    <string name="settings_section_updates">Updates</string>
+    <string name="settings_update_auto">Check for updates at start (once a day)</string>
+    <string name="settings_update_check_now">Check for updates now</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_available_message">%1$s %2$s is available. You have %3$s.</string>
+    <string name="update_install">Update</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloading">Downloading the update…</string>
+    <string name="update_failed">Can\'t download the update</string>
+    <string name="update_none">You have the latest version</string>
+    <string name="settings_group">Group comic books by</string>
+    <string name="settings_group_none">No grouping</string>
+    <string name="settings_group_series">Series</string>
+    <string name="settings_group_year">Publication year</string>
     <string name="copy">Copy</string>
     <string name="install">Install</string>
     <string name="library">Library</string>
@@ -32,6 +52,7 @@
     <string name="comic_list_add">Add</string>
     <string name="comic_list_sort">Sort by</string>
     <string name="comic_list_filter">Filter</string>
+    <string name="comic_list_group_unknown">Other</string>
     <string name="comic_list_sync">Sync</string>
     <string name="comic_list_rename">Rename</string>
     <string name="comic_list_info">Info</string>
@@ -134,15 +155,18 @@
     <string name="third_parties_homepage">Homepage</string>
     <string name="third_parties_summary">Summary</string>
     <string name="about_app_name" translatable="false">%1$s, %2$s</string>
-    <string name="about_app_copyright" translatable="false">Copyright © 2021-2023 Sergei Solodovnikov</string>
+    <string name="about_app_copyright" translatable="false">Copyright © 2026 Seb Hirsch\nBased on Seeneva, © 2021-2023 Sergei Solodovnikov</string>
     <string name="about_app_description">%1$s is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.</string>
     <string name="about_app_source_code">Source code</string>
     <string name="about_app_source_code_txt">View app repository</string>
-    <string name="about_app_source_code_link" translatable="false">https://github.com/Seeneva/seeneva-reader-android</string>
+    <string name="about_app_source_code_link" translatable="false">https://github.com/cyberhirsch/CBReader</string>
     <string name="about_app_donate">Donate</string>
     <string name="about_app_donate_txt">Support the developer</string>
     <string name="about_app_donate_link" translatable="false">https://seeneva.app/#donate</string>
     <string name="about_app_web">Website</string>
+    <string name="about_app_based_on" translatable="false">Based on Seeneva</string>
+    <string name="about_app_based_on_link" translatable="false">https://github.com/Seeneva/seeneva-reader-android</string>
+    <string name="about_app_donate_seeneva_txt" translatable="false">Support the developer of Seeneva</string>
     <string name="about_app_web_txt" translatable="false">https://seeneva.app</string>
     <string name="about_app_license" translatable="false">@string/third_parties_license</string>
     <string name="about_app_license_txt" translatable="false">GNU GPLv3 or any later version</string>

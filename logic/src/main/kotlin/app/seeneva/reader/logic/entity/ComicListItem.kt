@@ -36,5 +36,40 @@ data class ComicListItem(
     val path: Uri,
     val coverPosition: Long,
     val completed: Boolean,
-    val corrupted: Boolean
-)
+    val corrupted: Boolean,
+    /**
+     * Series name if known
+     */
+    val series: String? = null,
+    /**
+     * Publication date as `year * 100 + month` if known
+     */
+    val pubDate: Int? = null,
+    /**
+     * This item is not a comic book. It is a title of a group of comic books
+     */
+    val header: Boolean = false
+) {
+    /**
+     * Publication year if known
+     */
+    val pubYear: Int?
+        get() = pubDate?.div(100)
+
+    companion object {
+        /**
+         * Create a list item which is a title of a group of comic books
+         */
+        fun header(title: CharSequence) =
+            ComicListItem(
+                // Negative ids are never used by real comic books
+                -1L - (title.toString().hashCode().toLong() and 0xFFFFFFFFL),
+                title,
+                Uri.EMPTY,
+                0,
+                completed = false,
+                corrupted = false,
+                header = true
+            )
+    }
+}

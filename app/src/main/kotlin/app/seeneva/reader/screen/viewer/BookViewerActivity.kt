@@ -447,6 +447,9 @@ class BookViewerActivity :
 
     override fun onConfigChanged(config: ViewerConfig) {
         config.applyToWindow(window)
+
+        viewerPager.doublePage = config.doublePage &&
+                resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
     }
 
     override fun onCoverChanged() {

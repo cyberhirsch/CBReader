@@ -212,6 +212,13 @@ class BookViewerPageFragment :
             resources.getDimension(R.dimen.viewer_balloon_elevation)
         )
 
+        // Fit pages by the viewer settings
+        viewLifecycleOwner.lifecycle.coroutineScope.launch {
+            get<app.seeneva.reader.logic.usecase.ViewerConfigUseCase>()
+                .configFlow()
+                .collect { viewer.fitMode = it.fitMode }
+        }
+
         viewLifecycleOwner.lifecycle.subscribeOnImageLoading(
             savedInstanceState?.viewerState,
             savedInstanceState?.isObjectWasVisible ?: false

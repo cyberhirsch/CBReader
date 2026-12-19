@@ -35,7 +35,11 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.*
 import androidx.fragment.app.Fragment
 import androidx.paging.LoadState
+import androidx.paging.PagingData
+import androidx.paging.insertSeparators
 import androidx.recyclerview.selection.SelectionPredicates
+import app.seeneva.reader.logic.ComicsSettings
+import app.seeneva.reader.logic.LibraryGroup
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.GridLayoutManager
@@ -204,7 +208,51 @@ class ComicsListFragment(
         requireActivity().invalidateOptionsMenu()
     }
 
-    private val listLayoutManager by lazy { GridLayoutManager(requireContext(), gridSpanCount) }
+    private val listLayoutManager by lazy {
+        GridLayoutManager(requireContext(), gridSpanCount).also { layoutManager ->
+            // Titles of comic book groups take the whole row
+            layoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                override fun getSpanSize(position: Int) =
+                    if (listAdapter.getItemViewType(position) == R.layout.vh_comic_header) {
+                        layoutManager.spanCount
+                    } else {
+                        1
+                    }
+            }
+        }
+    }
+
+    /**
+     * Add titles of comic book groups into the paging data
+     */
+    private fun PagingData<ComicListItem>.withGroupHeaders(group: LibraryGroup): PagingData<ComicListItem> {
+        if (group == LibraryGroup.NONE) {
+            return this
+        }
+
+        val unknownTitle = getString(R.string.comic_list_group_unknown)
+
+        fun ComicListItem.groupTitle() =
+            when (group) {
+                LibraryGroup.SERIES -> series
+                LibraryGroup.YEAR -> pubYear?.toString()
+                LibraryGroup.NONE -> null
+            } ?: unknownTitle
+
+        return insertSeparators { before, after ->
+            if (after == null) {
+                null
+            } else {
+                val title = after.groupTitle()
+
+                if (before == null || !before.groupTitle().equals(title, true)) {
+                    ComicListItem.header(title)
+                } else {
+                    null
+                }
+            }
+        }
+    }
 
     private val listSelectionTracker: SelectionTracker<Long> by lazy {
         SelectionTracker.Builder(
@@ -376,7 +424,7 @@ class ComicsListFragment(
         })
 
         with(viewBinding.swipeSyncView) {
-            setColorSchemeResources(R.color.deep_purple_400)
+            setColorSchemeResources(R.color.accent_yellow)
             setOnRefreshListener { presenter.onSyncClick() }
         }
 
@@ -441,7 +489,18 @@ class ComicsListFragment(
         // Here we set every loaded paging data to the Adapter
         presenter.pagingState
             .filterIsInstance<ComicsPagingState.Loaded>()
-            .observe(viewLifecycleOwner) { listAdapter.submitData(it.pagingData) }
+            .observe(viewLifecycleOwner) {
+                val group = get<ComicsSettings>().getLibraryGroup()
+
+                // Grouping changes the order, so data loaded with a previous grouping is outdated
+                if (appliedGroup != null && appliedGroup != group) {
+                    view.post { listAdapter.refresh() }
+                }
+
+                appliedGroup = group
+
+                listAdapter.submitData(it.pagingData.withGroupHeaders(group))
+            }
 
         // listen to pagination states and update screen state
         presenter.pagingState
@@ -770,7 +829,7 @@ class ComicsListFragment(
 
             ScreenState.STATE_EMPTY -> viewBinding.contentMessageView.showMessage(
                 R.string.comic_list_message_empty,
-                R.drawable.ic_whale_simple
+                R.drawable.ic_logo_simple
             )
 
             ScreenState.STATE_LOADING -> viewBinding.contentMessageView.showLoading()
@@ -823,6 +882,11 @@ class ComicsListFragment(
     }
 
     private companion object {
+        /**
+         * Library grouping used by the last shown list
+         */
+        private var appliedGroup: LibraryGroup? = null
+
         private const val STATE_LIST_FIRST_ITEM = "comic_list_first_item"
 
         private const val COMIC_SELECTION_ID = "comic_path_selection"

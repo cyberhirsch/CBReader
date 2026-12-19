@@ -67,6 +67,16 @@ interface ComicsSettings {
     fun getComicListType(): ComicListViewType
 
     /**
+     * Save how comic books are grouped in the library
+     */
+    fun saveLibraryGroup(group: LibraryGroup)
+
+    /**
+     * @return how comic books are grouped in the library
+     */
+    fun getLibraryGroup(): LibraryGroup
+
+    /**
      * Save viewer configuration
      */
     suspend fun saveViewerConfig(viewerConfig: ViewerConfig)
@@ -139,6 +149,16 @@ internal class PrefsComicsSettings(
             ?: ComicListViewType.default
     }
 
+    override fun saveLibraryGroup(group: LibraryGroup) {
+        prefs.edit { putString(KEY_LIBRARY_GROUP, group.name) }
+    }
+
+    override fun getLibraryGroup(): LibraryGroup {
+        return prefs.getString(KEY_LIBRARY_GROUP, null)
+            ?.let { runCatching { LibraryGroup.valueOf(it) }.getOrNull() }
+            ?: LibraryGroup.default
+    }
+
     override suspend fun saveViewerConfig(viewerConfig: ViewerConfig) {
         io {
             val serializedConfig = json.encodeToString(viewerConfig)
@@ -194,6 +214,7 @@ internal class PrefsComicsSettings(
         private const val KEY_COMIC_LIST_PARAMS = "comic_list_params"
         private const val KEY_COMIC_LIST_VIEW_TYPE = "comic_list_vew_type"
         private const val KEY_VIEWER_CONFIG = "viewer_config"
+        private const val KEY_LIBRARY_GROUP = "library_group"
         private const val KEY_SHOW_VIEWER_HELP = "show_viewer_help"
     }
 }

@@ -49,7 +49,8 @@ data class QueryParams(
     override val offset: Int? = null,
     override val title: String? = null,
     override val tagsFilters: TagsFilters = null,
-    val sort: QuerySort? = null
+    val sort: QuerySort? = null,
+    val group: QueryGroup = QueryGroup.None
 ) : PagedQueryParams,
     FilterQueryParams {
     companion object {
@@ -71,7 +72,15 @@ enum class QuerySort {
     OpenTimeDesc,
     OpenTimeAsc,
     NameAsc,
-    NameDesc;
+    NameDesc,
+    PubDateAsc,
+    PubDateDesc,
+    SeriesAsc;
 }
+
+/**
+ * How comic books should be grouped. Groups always go first in the order.
+ */
+enum class QueryGroup { None, Series, Year }
 
 enum class TagFilterType { Include, Exclude }

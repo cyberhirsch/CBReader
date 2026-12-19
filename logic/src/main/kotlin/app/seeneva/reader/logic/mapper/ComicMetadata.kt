@@ -47,7 +47,9 @@ internal fun SimpleComicBookWithTags.intoListItem(completed: Boolean, broken: Bo
         filePath,
         coverPosition,
         completed,
-        broken
+        broken,
+        series,
+        pubDate
     )
 
 internal fun FullComicBookWithTags?.intoComicInfo(context: Context): ComicInfo? {

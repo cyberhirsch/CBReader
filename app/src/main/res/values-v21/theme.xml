@@ -19,7 +19,8 @@
 
 <resources>
     <style name="BaseAppTheme.V21">
-        <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
+        <item name="android:statusBarColor">@color/dark_background</item>
+        <item name="android:navigationBarColor">@color/dark_background</item>
     </style>
 
     <style name="AppTheme" parent="BaseAppTheme.V21"/>

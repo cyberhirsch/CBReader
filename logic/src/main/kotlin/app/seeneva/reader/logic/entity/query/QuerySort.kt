@@ -100,6 +100,18 @@ class QuerySort private constructor(
                     this,
                     R.string.sort_comic_list_name_desc
                 )
+                QuerySortInner.PubDateAsc -> QuerySort(
+                    this,
+                    R.string.sort_comic_list_pub_date_asc
+                )
+                QuerySortInner.PubDateDesc -> QuerySort(
+                    this,
+                    R.string.sort_comic_list_pub_date_desc
+                )
+                QuerySortInner.SeriesAsc -> QuerySort(
+                    this,
+                    R.string.sort_comic_list_series_asc
+                )
             }
     }
 }

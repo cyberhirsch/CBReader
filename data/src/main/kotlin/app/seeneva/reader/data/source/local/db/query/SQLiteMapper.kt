@@ -31,6 +31,19 @@ private const val ORDER_NAME_DESC = "${ComicBook.COLUMN_DISPLAY_NAME} $DESC"
 private const val ORDER_ACTION_TIME_ASC = "${ComicBook.COLUMN_ACTION_TIME} $ASC"
 private const val ORDER_ACTION_TIME_DESC = "${ComicBook.COLUMN_ACTION_TIME} $DESC"
 
+// Comic books without a publication date or a series are always the last
+private const val ORDER_PUB_DATE_ASC =
+    "${ComicBook.COLUMN_PUB_DATE} IS NULL, ${ComicBook.COLUMN_PUB_DATE} $ASC, $ORDER_NAME_ASC"
+private const val ORDER_PUB_DATE_DESC =
+    "${ComicBook.COLUMN_PUB_DATE} IS NULL, ${ComicBook.COLUMN_PUB_DATE} $DESC, $ORDER_NAME_ASC"
+private const val ORDER_SERIES_ASC =
+    "${ComicBook.COLUMN_SERIES} IS NULL, ${ComicBook.COLUMN_SERIES} COLLATE NOCASE $ASC, $ORDER_PUB_DATE_ASC"
+
+private const val GROUP_SERIES =
+    "${ComicBook.COLUMN_SERIES} IS NULL, ${ComicBook.COLUMN_SERIES} COLLATE NOCASE $ASC"
+private const val GROUP_YEAR =
+    "${ComicBook.COLUMN_PUB_DATE} IS NULL, ${ComicBook.COLUMN_PUB_DATE} / 100 $ASC"
+
 /**
  * Convert [QueryParams] into Room SQLite querySimpleWithTags
  * @param comicBookSelectColumns comma separated columns for [ComicBook] entity
@@ -49,7 +62,7 @@ internal fun QueryParams.intoSQLiteQuery(comicBookSelectColumns: String = "${Com
 
         appendWhereClause(this@intoSQLiteQuery, args)
 
-        appendOrderByCause(sort)
+        appendOrderByCause(sort, group)
 
         appendLimitClause(this@intoSQLiteQuery, args)
     }, args.toArray())
@@ -125,25 +138,33 @@ private fun StringBuilder.appendWhereClause(query: FilterQueryParams, args: Muta
 /**
  * ORDER BY clause
  */
-private fun StringBuilder.appendOrderByCause(sort: QuerySort?) {
-    if (sort == null) {
-        return
+private fun StringBuilder.appendOrderByCause(sort: QuerySort?, group: QueryGroup) {
+    val groupCause = when (group) {
+        QueryGroup.None -> null
+        QueryGroup.Series -> GROUP_SERIES
+        QueryGroup.Year -> GROUP_YEAR
     }
 
     val sortCause = when (sort) {
+        null -> null
         QuerySort.NameAsc -> ORDER_NAME_ASC
         QuerySort.NameDesc -> ORDER_NAME_DESC
         QuerySort.OpenTimeAsc -> ORDER_ACTION_TIME_ASC
         QuerySort.OpenTimeDesc -> ORDER_ACTION_TIME_DESC
+        QuerySort.PubDateAsc -> ORDER_PUB_DATE_ASC
+        QuerySort.PubDateDesc -> ORDER_PUB_DATE_DESC
+        QuerySort.SeriesAsc -> ORDER_SERIES_ASC
     }
 
-    appendLine("ORDER BY $sortCause")
+    val cause = listOfNotNull(groupCause, sortCause)
+
+    if (cause.isEmpty()) {
+        return
+    }
+
+    appendLine("ORDER BY ${cause.joinToString()}")
 }
 
-/**
- * LIMIT clause
- * @param args SQLite args list
- */
 private fun StringBuilder.appendLimitClause(query: PagedQueryParams, args: MutableList<Any>) {
     val sqlLimit = query.limit ?: -1
     val sqlOffset = query.offset ?: -1

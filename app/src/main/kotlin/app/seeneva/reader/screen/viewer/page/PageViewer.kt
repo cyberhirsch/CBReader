@@ -38,6 +38,9 @@ import app.seeneva.reader.logic.image.ImageLoader
 import app.seeneva.reader.logic.image.ImageSize
 import com.davemorrissey.labs.subscaleview.ImageSource
 import com.davemorrissey.labs.subscaleview.ImageViewState
+import android.graphics.PointF
+import app.seeneva.reader.extension.addOnImageEventListener
+import app.seeneva.reader.logic.entity.configuration.FitMode
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
 import com.davemorrissey.labs.subscaleview.decoder.DecoderFactory
 import com.davemorrissey.labs.subscaleview.decoder.ImageDecoder
@@ -67,6 +70,28 @@ class PageViewer(
     private val _imageEventsStateFlow = MutableStateFlow<PageEvent?>(null)
 
     val imageEventsStateFlow = _imageEventsStateFlow.asStateFlow()
+
+    /**
+     * How the page is fitted into the view
+     */
+    var fitMode: FitMode = FitMode.PAGE
+        set(value) {
+            if (field != value) {
+                field = value
+                applyFitMode(true)
+            }
+        }
+
+    /**
+     * true if the page was shown without a saved state, so its position should be set by [fitMode]
+     */
+    private var freshPage = true
+
+    private val fitListener = object : SubsamplingScaleImageView.DefaultOnImageEventListener() {
+        override fun onReady() {
+            applyFitMode(freshPage)
+        }
+    }
 
     /**
      * Scope for all running comic book page decoders
@@ -113,6 +138,8 @@ class PageViewer(
 
         scaleView.setExecutor(dispatchers.io.asExecutor())
 
+        scaleView.addOnImageEventListener(fitListener)
+
         lifecycle.addObserver(this)
     }
 
@@ -122,7 +149,58 @@ class PageViewer(
         decoderRootScope.cancelChildren()
     }
 
+    /**
+     * Set the minimal scale of the page by [fitMode]
+     * @param resetPosition true to also move the page to its start position
+     */
+    private fun applyFitMode(resetPosition: Boolean) {
+        if (!scaleView.isReady) {
+            return
+        }
+
+        val viewWidth = scaleView.width - scaleView.paddingLeft - scaleView.paddingRight
+        val viewHeight = scaleView.height - scaleView.paddingTop - scaleView.paddingBottom
+
+        val pageWidth = scaleView.sWidth
+        val pageHeight = scaleView.sHeight
+
+        if (viewWidth <= 0 || viewHeight <= 0 || pageWidth <= 0 || pageHeight <= 0) {
+            return
+        }
+
+        when (fitMode) {
+            FitMode.PAGE -> {
+                scaleView.setMinimumScaleType(SubsamplingScaleImageView.SCALE_TYPE_CENTER_INSIDE)
+
+                if (resetPosition) {
+                    scaleView.resetScaleAndCenter()
+                }
+            }
+            FitMode.WIDTH, FitMode.HEIGHT -> {
+                val scale = if (fitMode == FitMode.WIDTH) {
+                    viewWidth / pageWidth.toFloat()
+                } else {
+                    viewHeight / pageHeight.toFloat()
+                }
+
+                scaleView.setMinimumScaleType(SubsamplingScaleImageView.SCALE_TYPE_CUSTOM)
+                scaleView.minScale = scale
+
+                if (scaleView.maxScale < scale * 2) {
+                    scaleView.maxScale = scale * 2
+                }
+
+                if (resetPosition) {
+                    // Start from the top of the page
+                    scaleView.setScaleAndCenter(scale, PointF(pageWidth / 2f, 0f))
+                }
+            }
+        }
+    }
+
     fun showPage(pageSrc: PageSrc, state: ImageViewState? = null) {
+        freshPage = state == null
+
         //cancel all decoders task
         decoderRootScope.cancelChildren()
 

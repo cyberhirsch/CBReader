@@ -581,7 +581,7 @@ class ComicItemView : MaterialCardView, ImageLoaderTarget<DrawablePalette> {
                     .use { it.getColorOrThrow(0) }.toDrawable()
 
             val scaledIconDrawable =
-                AppCompatResources.getDrawable(context, R.drawable.ic_whale_simple)!!
+                AppCompatResources.getDrawable(context, R.drawable.ic_logo_simple)!!
                     .let { icon ->
                         ScaleDrawable(icon, Gravity.CENTER, 0.5f, 0.7f).also { it.level = 1 }
                     }

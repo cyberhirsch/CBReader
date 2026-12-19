@@ -19,13 +19,13 @@
 
 <resources>
 
-    <style name="AppWidget.Toolbar.Primary" parent="Widget.MaterialComponents.Toolbar.Primary">
+    <style name="AppWidget.Toolbar.Primary" parent="Widget.MaterialComponents.Toolbar.Surface">
         <!-- https://material.io/blog/android-stable-release-1-2 -->
         <!-- It will help to set navigation icon tint color -->
         <item name="materialThemeOverlay">@style/AppOverlay.Toolbar.Primary</item>
     </style>
 
-    <style name="AppOverlay.Toolbar.Primary" parent="ThemeOverlay.MaterialComponents.Toolbar.Primary">
+    <style name="AppOverlay.Toolbar.Primary" parent="ThemeOverlay.MaterialComponents.Toolbar.Surface">
         <item name="toolbarNavigationButtonStyle">@style/AppWidget.ToolbarNavigation</item>
     </style>
 
@@ -38,7 +38,7 @@
     </style>
 
     <style name="AppOverlay.Slider" parent="">
-        <item name="colorPrimary">@color/deep_purple_400</item>
+        <item name="colorPrimary">@color/accent_yellow</item>
     </style>
 
     <style name="AppWidget.BottomSheet" parent="Widget.MaterialComponents.BottomSheet.Modal" />

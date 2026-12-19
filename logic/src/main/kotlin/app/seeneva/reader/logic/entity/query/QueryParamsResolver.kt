@@ -69,7 +69,8 @@ internal suspend fun QueryParamsResolver.FiltersEditor.addDefaultFilters() {
 }
 
 internal class QueryParamsResolverImpl(
-    private val comicTagSource: ComicTagSource
+    private val comicTagSource: ComicTagSource,
+    private val settings: app.seeneva.reader.logic.ComicsSettings
 ) : QueryParamsResolver {
     override suspend fun resolve(
         queryParams: QueryParams,
@@ -81,7 +82,8 @@ internal class QueryParamsResolverImpl(
         start,
         queryParams.titleQuery,
         queryParams.tagsFilters(edit),
-        queryParams.sort.inner
+        queryParams.sort.inner,
+        settings.getLibraryGroup().inner
     )
 
     override suspend fun resolveCount(

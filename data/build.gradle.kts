@@ -25,7 +25,7 @@ android {
     externalNativeBuild {
         cmake {
             path = rootDir.resolve("native/CMakeLists.txt")
-            version = "3.10.2"
+            version = "3.22.1"
         }
     }
 
@@ -45,6 +45,8 @@ android {
         externalNativeBuild {
             cmake {
                 targets("cargo-build")
+                // libseeneva.so links libc++_shared.so; this makes AGP package it into the APK
+                arguments("-DANDROID_STL=c++_shared")
             }
         }
     }
