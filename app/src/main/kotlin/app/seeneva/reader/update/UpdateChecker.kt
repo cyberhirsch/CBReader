@@ -94,8 +94,8 @@ class UpdateChecker(context: Context) {
 
             // An APK built for the device ABI is the best. Otherwise take an universal one
             val apkUrl = Build.SUPPORTED_ABIS
-                .firstNotNullOfOrNull { abi -> apkUrls.firstOrNull { it.contains(abi) } }
-                ?: apkUrls.firstOrNull { url -> KNOWN_ABIS.none { url.contains(it) } }
+                .firstNotNullOfOrNull { abi -> apkUrls.firstOrNull { it.endsWith("-$abi.apk") } }
+                ?: apkUrls.firstOrNull { url -> KNOWN_ABIS.none { url.endsWith("-$it.apk") } }
 
             apkUrl?.let { AppUpdate(version, it) }
         }.onFailure {
