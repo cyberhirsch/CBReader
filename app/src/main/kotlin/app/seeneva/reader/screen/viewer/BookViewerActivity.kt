@@ -266,6 +266,11 @@ class BookViewerActivity :
             })
     }
 
+    /**
+     * Last selected page position, used to know the paging direction
+     */
+    private var lastSelectedPage = -1
+
     private val pagesChangeCallback = object : ViewPager2.OnPageChangeCallback() {
         override fun onPageSelected(position: Int) {
             super.onPageSelected(position)
@@ -282,11 +287,17 @@ class BookViewerActivity :
 
             presenter.onPageChange(position)
 
+            val forward = lastSelectedPage < 0 || position >= lastSelectedPage
+            val turned = lastSelectedPage >= 0 && position != lastSelectedPage
+            lastSelectedPage = position
+
             for (fragment in supportFragmentManager.fragments) {
                 if (fragment is BookViewerPageFragment) {
                     //reset read state for all pages which is not currently visible page
                     if (fragment.pageId != viewerPager.currentItemId) {
                         fragment.reset()
+                    } else if (turned) {
+                        fragment.onBecameCurrent(forward, viewerPager.reverse)
                     }
                 }
             }

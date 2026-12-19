@@ -1,0 +1,82 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install -y autopoint libclang-dev
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install Android NDK and CMake
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.1.12297006" "cmake;3.22.1" > /dev/null
+
+      - name: Install Rust toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - name: Cache Cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ./native/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('native/Cargo.lock', 'rust-toolchain') }}
+          restore-keys: ${{ runner.os }}-cargo-
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepare signing key
+        id: key
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Assemble release APKs
+        env:
+          SEENEVA_STORE_FILE: ${{ runner.temp }}/release.jks
+          SEENEVA_STORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          SEENEVA_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SEENEVA_KEY_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          chmod +x gradlew
+          EXTRA=""
+          if [ "${{ steps.key.outputs.signed }}" != "true" ]; then EXTRA="-Pseeneva.unsigned"; fi
+          ./gradlew --no-daemon $EXTRA :app:assembleGithubRelease
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: CBReader-apks
+          path: app/build/outputs/apk/**/*.apk
+          if-no-files-found: error

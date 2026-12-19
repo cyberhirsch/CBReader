@@ -327,6 +327,17 @@ class BookViewerPageFragment :
     /**
      * Reset page's read state
      */
+    /**
+     * Called when this page became the current one
+     * @param forward true if it was reached by paging forward
+     * @param rtl true if the comic book is read from right to left
+     */
+    fun onBecameCurrent(forward: Boolean, rtl: Boolean) {
+        if (view != null) {
+            viewer.resetPosition(!forward, rtl)
+        }
+    }
+
     fun reset() {
         presenter.resetReadPageObject()
         objectImageHelper.reset()

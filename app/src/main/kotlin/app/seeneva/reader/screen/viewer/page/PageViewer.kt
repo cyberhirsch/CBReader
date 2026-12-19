@@ -83,6 +83,27 @@ class PageViewer(
         }
 
     /**
+     * true to show the end of the page (it was reached by paging back)
+     */
+    private var startAtEnd = false
+
+    /**
+     * true if the comic book is read from right to left
+     */
+    private var rightToLeft = false
+
+    /**
+     * Move the page to the edge where reading starts, or to its end
+     * @param atEnd true if the page was reached by paging back
+     * @param rtl true if the comic book is read from right to left
+     */
+    fun resetPosition(atEnd: Boolean, rtl: Boolean) {
+        startAtEnd = atEnd
+        rightToLeft = rtl
+        applyFitMode(true)
+    }
+
+    /**
      * true if the page was shown without a saved state, so its position should be set by [fitMode]
      */
     private var freshPage = true
@@ -191,8 +212,25 @@ class PageViewer(
                 }
 
                 if (resetPosition) {
-                    // Start from the top of the page
-                    scaleView.setScaleAndCenter(scale, PointF(pageWidth / 2f, 0f))
+                    // Show the edge where reading starts, or where it ends when paging back
+                    val visibleWidth = viewWidth / scale
+                    val visibleHeight = viewHeight / scale
+
+                    val leftEdge = startAtEnd == rightToLeft
+
+                    val x = when {
+                        pageWidth <= visibleWidth -> pageWidth / 2f
+                        leftEdge -> visibleWidth / 2f
+                        else -> pageWidth - visibleWidth / 2f
+                    }
+
+                    val y = when {
+                        pageHeight <= visibleHeight -> pageHeight / 2f
+                        startAtEnd -> pageHeight - visibleHeight / 2f
+                        else -> visibleHeight / 2f
+                    }
+
+                    scaleView.setScaleAndCenter(scale, PointF(x, y))
                 }
             }
         }
