@@ -3,11 +3,15 @@ name: Build
 on:
   push:
     branches: [master]
+    tags: ['v*']
   workflow_dispatch:
 
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -80,3 +84,18 @@ jobs:
           name: CBReader-apks
           path: app/build/outputs/apk/**/*.apk
           if-no-files-found: error
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v') && steps.key.outputs.signed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir dist
+          for f in app/build/outputs/apk/github/release/*.apk; do
+            abi=$(basename "$f" .apk | sed 's/.*-gh-//')
+            cp "$f" "dist/CBReader-${TAG#v}-$abi.apk"
+          done
+          notes=RELEASE_NOTES.md
+          [ -f "$notes" ] || { echo "CBReader $TAG" > "$notes"; }
+          gh release create "$TAG" dist/*.apk --title "CBReader $TAG" --notes-file "$notes"
